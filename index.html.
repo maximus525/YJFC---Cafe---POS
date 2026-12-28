@@ -35,17 +35,31 @@
    <button>Bakery - £3.00</button>
    <button>KitKat - £1.50</button>
    <button>Starburst - £1.20</button>
-   <button>Haribo - £2.39</button>
+   <button>Haribo - £2.50</button>
    <button>Fruit Pastilles - £1.20</button>
    <button>Skittles - £1.20</button>
    <button>M&Ms - £1.20</button>
-   <button>Walkers Crisps - £1.50</button>
+   <button>Walkers Crisps - £1.30</button>
    <button>Veggie Straws - £1.30</button>
   
 
    <h3>Cold Drinks</h3>
+
+   <button>Pepsi Max - £1.60</button>
+   <button>Fanta - £1.60</button>
+   <button>Tango - £1.60</button>
+   <button>Lucozade - £2.50</button>
+   <button>Juice Carton - £1.60</button>
+   <button>Fruit Shoot - £1.20</button>
+   <button>Bottled Water - £1.60</button>
+   
    
    <h3>Extras</h3>
+
+   <button>Regular Oreo Milkshake - £4.95</button>
+   <button>Regular Biscoff Milkshake - £4.95</button>
+   <button>Iced Latte - £3.95</button>
+   
    
 </body>
 </html>
