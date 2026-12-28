@@ -1,16 +1,51 @@
 <!DOCTYPE htlm>
 <html>
+
 <head>
-<title>YJFC CAFE Till</title>
+    <title>YJFC CAFE Till</title>
 </head>
+
 <body>
-<h1>YJFC Cafe>/h1>
-<p>Cafe Point of sale system</p>
-<h2>Menu</h2>
-<h3>Hot Drinks</h3>
-<h3>Food</h3>
-<h3>Snacks</h3>
-<h3>Cold Drinks</h3>
-<h3>Extras</h3>
+
+    <h1>YJFC Cafe>/h1>
+    <p>Cafe Point of sale system</p>
+    
+    <h2>Menu</h2>
+    
+    <h3>Hot Drinks</h3>
+    
+    <button>Americano - £2.80</button>
+    <button>Cappucino - £3.00</button>
+    <button>Flat White - £2.90</button>
+    <button>Latte - £3.00</button>
+    <button>English Breakfast Tea - £2.50</button>
+    <button>Hot Chocolate - £3.20</button>
+    <button>Expresso - £2.50</button>
+    <button>Speciality Tea - £2.80</button>
+    <button>Mocha - £3.20</button>
+
+    <h3>Food</h3>
+
+    <button>Bacon Bap - £3.00</button>
+    <button>Sausage Bap - £3.00</button>
+    <button>Bacon & Sausage Bap - £4.00</button>
+    
+   <h3>Snacks</h3>
+
+   <button>Bakery - £3.00</button>
+   <button>KitKat - £1.50</button>
+   <button>Starburst - £1.20</button>
+   <button>Haribo - £2.39</button>
+   <button>Fruit Pastilles - £1.20</button>
+   <button>Skittles - £1.20</button>
+   <button>M&Ms - £1.20</button>
+   <button>Walkers Crisps - £1.50</button>
+   <button>Veggie Straws - £1.30</button>
+  
+
+   <h3>Cold Drinks</h3>
+   
+   <h3>Extras</h3>
+   
 </body>
 </html>
