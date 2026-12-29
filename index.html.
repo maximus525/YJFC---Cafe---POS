@@ -3,6 +3,47 @@
 
 <head>
     <title>YJFC CAFE Till</title>
+    <!DOCTYPE html>
+
+<html>
+
+<head>
+
+    <title>YJFC Cafe Till</title>
+
+    <style>
+
+        body {
+
+            background-color: #f5f1e8;
+
+            font-family: Arial, sans-serif;
+
+            margin: 20px;
+
+        }
+
+        h1 {
+
+            background-color: #171717;
+
+            color: white;
+
+            padding: 20px;
+
+            text-align: center;
+
+        }
+
+    </style>
+
+</head>
+
+<body>
+
+    <h1>YJFC CAFE</h1>
+
+
 </head>
 
 <body>
@@ -59,7 +100,7 @@
    <button>Regular Oreo Milkshake - £4.95</button>
    <button>Regular Biscoff Milkshake - £4.95</button>
    <button>Iced Latte - £3.95</button>
-   
+   <button>Alcohol - £3.95</button>
    
 </body>
 </html>
