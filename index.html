@@ -255,41 +255,115 @@ button:hover {
 }
 
 .placeholder {
-
     background: white;
-
     border: 1px solid #ddd;
-
     border-radius: 8px;
-
     padding: 25px;
-
     margin-top: 20px;
+}
 
+.staff-notice {
+    background: #e8e0d2;
+    border: 1px solid #171717;
+    border-radius: 8px;
+    padding: 16px;
+    margin: 15px 0 20px;
+}
+
+.staff-notice p {
+    margin: 8px 0;
+}
+
+.staff-name {
+    width: 100%;
+    padding: 14px;
+    margin: 10px 0 20px;
+    border: 1px solid #aaa;
+    border-radius: 6px;
+    font-size: 16px;
+}
+
+.staff-layout {
+    max-width: 1400px;
+    margin: auto;
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(280px, 1fr);
+    gap: 25px;
+    align-items: start;
+}
+
+.staff-categories {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 20px;
+}
+
+.staff-categories button {
+    flex: 1;
+    min-width: 100px;
+    background: #e8e0d2;
+    font-weight: bold;
+}
+
+.staff-categories button.active {
+    background: #171717;
+    color: white;
+}
+
+.staff-products {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+}
+
+.staff-products button {
+    width: 100%;
+    background: white;
+}
+
+.staff-basket {
+    background: white;
+    border: 2px solid #171717;
+    border-radius: 10px;
+    padding: 18px;
+    min-height: 300px;
+    position: sticky;
+    top: 20px;
+}
+
+.staff-submit {
+    width: 100%;
+    background: #171717;
+    color: white;
+    margin-top: 15px;
+}
+
+#staffMessage {
+    font-size: 14px;
+    margin-top: 15px;
 }
 
 @media (max-width: 700px) {
 
     .menu {
-
         grid-template-columns: 1fr;
-
     }
 
-    .basket-panel {
-
+    .basket-panel,
+    .staff-basket {
         position: static;
-
         min-height: 300px;
-
     }
 
-    .products-panel {
-
+    .products-panel,
+    .staff-products {
         grid-template-columns: repeat(2, minmax(0, 1fr));
-
     }
 
+    .staff-layout {
+        grid-template-columns: 1fr;
+    }
 }
 
     .top-header {
@@ -473,15 +547,12 @@ button:hover {
     <label for="staffName"><strong>Staff member name</strong></label>
 
     <input
-
         type="text"
-
         id="staffName"
-
+        class="staff-name"
         placeholder="Enter your name..."
-
-        style="width:100%; padding:14px; margin:10px 0 20px; border:1px solid #aaa; border-radius:6px; font-size:16px;"
-
+        autocomplete="name"
+        required
     >
 
     <div class="staff-layout">
@@ -530,7 +601,7 @@ button:hover {
 
             </button>
 
-            <p id="staffMessage"></p>
+            <p id="staffMessage" role="status" aria-live="polite"></p>
 
         </div>
 
@@ -601,20 +672,6 @@ button:hover {
             <p id="paymentMessage"></p>
 
         </div>
-
-    </div>
-
-</div>
-
-<!-- STAFF PAGE -->
-
-<div id="staffPage" class="page">
-
-    <div class="placeholder">
-
-        <h2>Staff</h2>
-
-        <p>The staff area will be built here next.</p>
 
     </div>
 
@@ -1089,11 +1146,33 @@ document.getElementById("staffSubmit").addEventListener("click", function() {
 
     }
 
-    const records = JSON.parse(
+    let records;
 
-        localStorage.getItem("yjfcStaffRecords") || "[]"
+    try {
 
-    );
+        records = JSON.parse(
+
+            localStorage.getItem("yjfcStaffRecords") || "[]"
+
+        );
+
+    } catch (error) {
+
+        console.error("Could not read staff consumption records.", error);
+
+        message.textContent = "Staff records could not be read. No items were submitted.";
+
+        return;
+
+    }
+
+    if (!Array.isArray(records)) {
+
+        message.textContent = "Staff records are invalid. No items were submitted.";
+
+        return;
+
+    }
 
     const items = [];
 
@@ -1119,13 +1198,25 @@ document.getElementById("staffSubmit").addEventListener("click", function() {
 
     });
 
-    localStorage.setItem(
+    try {
 
-        "yjfcStaffRecords",
+        localStorage.setItem(
 
-        JSON.stringify(records)
+            "yjfcStaffRecords",
 
-    );
+            JSON.stringify(records)
+
+        );
+
+    } catch (error) {
+
+        console.error("Could not save staff consumption records.", error);
+
+        message.textContent = "Staff items could not be saved on this device. Please try again.";
+
+        return;
+
+    }
 
     for (const itemName in staffBasket) {
 
@@ -1135,7 +1226,7 @@ document.getElementById("staffSubmit").addEventListener("click", function() {
 
     updateStaffBasket();
 
-    message.textContent = "Thank you! Your items have been recorded.";
+    message.textContent = "Thank you! Your items have been recorded for stock control. No payment was taken.";
 
 });
 
