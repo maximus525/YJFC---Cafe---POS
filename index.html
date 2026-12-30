@@ -103,7 +103,9 @@
     </p>
 
     <div class="menu">
-
+        
+    <div class="product-pannel">
+        
         <h2>Menu</h2>
 
         <h3>Hot Drinks</h3>
@@ -178,126 +180,36 @@
 
         <button>Iced Latte - £3.95</button
                                       
-        <h2>Current Order</h2>
+        <div class="basket-panel">
 
-<div id="basket">
+        <h2>Your Order</h2>
 
-    <p>Your basket is empty.</p>
+        <div id="basket">
+
+            <p>Your basket is empty.</p>
+
+        </div>
+
+        <hr>
+
+        <h2>Total: £<span id="total">0.00</span></h2>
+
+        <button class="checkout-button">Cash</button>
+
+        <button class="checkout-button">Card</button>
+
+    </div>
 
 </div>
 
-<h3>Total: £<span id="total">0.00</span></h3>
+        <script>
 
+        const basket = {};
 
-    </div>
-<script>
+        // Your basket JavaScript goes here
 
-const basket = {};
-
-function addToBasket(name, price) {
-
-    if (basket[name]) {
-
-        basket[name].quantity++;
-
-    } else {
-
-        basket[name] = {
-
-            price: price,
-
-            quantity: 1
-
-        };
-
-    }
-
-    updateBasket();
-
-}
-
-function updateBasket() {
-
-    const basketArea = document.getElementById("basket");
-
-    const totalArea = document.getElementById("total");
-
-    basketArea.innerHTML = "";
-
-    let total = 0;
-
-    for (const name in basket) {
-
-        const item = basket[name];
-
-        const itemTotal = item.price * item.quantity;
-
-        total += itemTotal;
-
-        basketArea.innerHTML += `
-
-            <p>
-
-                ${name} x ${item.quantity}
-
-                - £${itemTotal.toFixed(2)}
-
-                <button onclick="removeFromBasket('${name}')">
-
-                    Remove
-
-                </button>
-
-            </p>
-
-        `;
-
-    }
-
-    if (total === 0) {
-
-        basketArea.innerHTML = "<p>Your basket is empty.</p>";
-
-    }
-
-    totalArea.textContent = total.toFixed(2);
-
-}
-
-function removeFromBasket(name) {
-
-    delete basket[name];
-
-    updateBasket();
-
-}
-
-document.querySelectorAll(".menu button").forEach(button => {
-
-    button.addEventListener("click", function() {
-
-        const text = this.textContent.trim();
-
-        const priceMatch = text.match(/£([\d.]+)/);
-
-        if (priceMatch) {
-
-            const price = Number(priceMatch[1]);
-
-            const name = text.replace(/ - £[\d.]+/, "");
-
-            addToBasket(name, price);
-
-        }
-
-    });
-
-});
-
-</script>
-
+    </script>
 
 </body>
 
 </html>
-
