@@ -424,33 +424,91 @@ button:hover {
 
 }
 
-</style>
+ <!-- STAFF PAGE -->
 
-</head>
+<div id="staffPage" class="page">
 
-<body>
+    <h2>Staff Consumption</h2>
 
-<div class="top-header">
+    <div class="staff-notice">
 
-    <div class="nav-left">
+        <strong>STAFF NOTICE</strong>
 
-        <button class="active" data-page="tillPage">Till</button>
+        <p>Please record any food or drinks you have during your shift.</p>
 
-        <button data-page="staffPage">Staff</button>
+        <p><strong>You will NOT be charged.</strong></p>
 
-    </div>
-
-    <h1>YJFC CAFE</h1>
-
-    <div class="nav-right">
-
-        <button data-page="reportsPage">Reports</button>
-
-        <button data-page="stockPage">Stock</button>
+        <p>This is for stock control and record keeping only.</p>
 
     </div>
 
-</div>
+    <label for="staffName"><strong>Staff member name</strong></label>
+
+    <input
+
+        type="text"
+
+        id="staffName"
+
+        placeholder="Enter your name..."
+
+        style="width:100%; padding:14px; margin:10px 0 20px; border:1px solid #aaa; border-radius:6px; font-size:16px;"
+
+    >
+
+    <div class="staff-layout">
+
+        <div>
+
+            <div class="staff-categories">
+
+                <button class="active" data-staff-category="Hot Drinks">Hot Drinks</button>
+
+                <button data-staff-category="Food">Food</button>
+
+                <button data-staff-category="Snacks">Snacks</button>
+
+                <button data-staff-category="Cold Drinks">Cold Drinks</button>
+
+                <button data-staff-category="Extras">Extras</button>
+
+            </div>
+
+            <h3 id="staffCategoryTitle">Hot Drinks</h3>
+
+            <div class="staff-products" id="staffProducts"></div>
+
+        </div>
+
+        <div class="staff-basket">
+
+            <h2>Your Items</h2>
+
+            <div id="staffBasket">
+
+                <p>No items selected.</p>
+
+            </div>
+
+            <div class="total">
+
+                Items: <span id="staffItemCount">0</span>
+
+            </div>
+
+            <button class="staff-submit" id="staffSubmit">
+
+                SUBMIT ITEMS
+
+            </button>
+
+            <p id="staffMessage"></p>
+
+        </div>
+
+    </div>
+
+</div>   
 
 <!-- TILL PAGE -->
 
@@ -846,6 +904,216 @@ document.getElementById("cardButton").addEventListener("click", function() {
         "Square connection is not set up yet.";
 
 });
+
+// STAFF PAGE FUNCTIONALITY
+
+const staffBasket = {};
+
+function showStaffCategory(category) {
+
+    document.getElementById("staffCategoryTitle").textContent = category;
+
+    const area = document.getElementById("staffProducts");
+
+    area.innerHTML = "";
+
+    products[category]
+
+        .filter(product => product[0] !== "Alcohol")
+
+        .forEach(product => {
+
+            const name = product[0];
+
+            const button = document.createElement("button");
+
+            button.textContent = name;
+
+            button.addEventListener("click", function() {
+
+                if (staffBasket[name]) {
+
+                    staffBasket[name].quantity++;
+
+                } else {
+
+                    staffBasket[name] = {
+
+                        quantity: 1
+
+                    };
+
+                }
+
+                updateStaffBasket();
+
+            });
+
+            area.appendChild(button);
+
+        });
+
+    document.querySelectorAll("[data-staff-category]").forEach(button => {
+
+        button.classList.toggle(
+
+            "active",
+
+            button.dataset.staffCategory === category
+
+        );
+
+    });
+
+}
+
+function updateStaffBasket() {
+
+    const area = document.getElementById("staffBasket");
+
+    area.innerHTML = "";
+
+    let itemCount = 0;
+
+    for (const name in staffBasket) {
+
+        const item = staffBasket[name];
+
+        itemCount += item.quantity;
+
+        const itemDiv = document.createElement("div");
+
+        itemDiv.className = "basket-item";
+
+        const itemText = document.createElement("p");
+
+        itemText.textContent = name + " x " + item.quantity;
+
+        const removeButton = document.createElement("button");
+
+        removeButton.textContent = "Remove one";
+
+        removeButton.addEventListener("click", function() {
+
+            staffBasket[name].quantity--;
+
+            if (staffBasket[name].quantity <= 0) {
+
+                delete staffBasket[name];
+
+            }
+
+            updateStaffBasket();
+
+        });
+
+        itemDiv.appendChild(itemText);
+
+        itemDiv.appendChild(removeButton);
+
+        area.appendChild(itemDiv);
+
+    }
+
+    if (itemCount === 0) {
+
+        area.innerHTML = "<p>No items selected.</p>";
+
+    }
+
+    document.getElementById("staffItemCount").textContent = itemCount;
+
+}
+
+// STAFF CATEGORY BUTTONS
+
+document.querySelectorAll("[data-staff-category]").forEach(button => {
+
+    button.addEventListener("click", function() {
+
+        showStaffCategory(this.dataset.staffCategory);
+
+    });
+
+});
+
+// SUBMIT STAFF ITEMS
+
+document.getElementById("staffSubmit").addEventListener("click", function() {
+
+    const name = document.getElementById("staffName").value.trim();
+
+    const message = document.getElementById("staffMessage");
+
+    if (name === "") {
+
+        message.textContent = "Please enter your name first.";
+
+        return;
+
+    }
+
+    if (Object.keys(staffBasket).length === 0) {
+
+        message.textContent = "Please select at least one item.";
+
+        return;
+
+    }
+
+    const records = JSON.parse(
+
+        localStorage.getItem("yjfcStaffRecords") || "[]"
+
+    );
+
+    const items = [];
+
+    for (const itemName in staffBasket) {
+
+        items.push({
+
+            name: itemName,
+
+            quantity: staffBasket[itemName].quantity
+
+        });
+
+    }
+
+    records.push({
+
+        staffName: name,
+
+        items: items,
+
+        date: new Date().toLocaleString()
+
+    });
+
+    localStorage.setItem(
+
+        "yjfcStaffRecords",
+
+        JSON.stringify(records)
+
+    );
+
+    for (const itemName in staffBasket) {
+
+        delete staffBasket[itemName];
+
+    }
+
+    updateStaffBasket();
+
+    message.textContent = "Thank you! Your items have been recorded.";
+
+});
+
+// OPEN STAFF MENU
+
+showStaffCategory("Hot Drinks");    
 
 // OPEN ON HOT DRINKS
 
