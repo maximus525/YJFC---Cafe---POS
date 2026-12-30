@@ -1,13 +1,12 @@
-<!DOCTYPE htlm>
-<html>
+<!DOCTYPE html>
+
+<html lang="en">
 
 <head>
-    <title>YJFC CAFE Till</title>
-    <!DOCTYPE html>
 
-<html>
+    <meta charset="UTF-8">
 
-<head>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
     <title>YJFC Cafe Till</title>
 
@@ -21,6 +20,8 @@
 
             margin: 20px;
 
+            color: #171717;
+
         }
 
         h1 {
@@ -33,6 +34,58 @@
 
             text-align: center;
 
+            border-radius: 8px;
+
+        }
+
+        h2 {
+
+            text-align: center;
+
+        }
+
+        h3 {
+
+            border-bottom: 2px solid #171717;
+
+            padding-bottom: 8px;
+
+            margin-top: 25px;
+
+        }
+
+        button {
+
+            background-color: white;
+
+            color: #171717;
+
+            border: 1px solid #171717;
+
+            border-radius: 6px;
+
+            padding: 14px;
+
+            margin: 5px;
+
+            font-size: 15px;
+
+            cursor: pointer;
+
+        }
+
+        button:hover {
+
+            background-color: #e8e0d2;
+
+        }
+
+        .menu {
+
+            max-width: 1000px;
+
+            margin: auto;
+
         }
 
     </style>
@@ -43,64 +96,91 @@
 
     <h1>YJFC CAFE</h1>
 
+    <p style="text-align:center;">
 
-</head>
+        Cafe Point of Sale System
 
-<body>
+    </p>
 
-    <h1>YJFC Cafe>/h1>
-    <p>Cafe Point of sale system</p>
-    
-    <h2>Menu</h2>
-    
-    <h3>Hot Drinks</h3>
-    
-    <button>Americano - £2.80</button>
-    <button>Cappucino - £3.00</button>
-    <button>Flat White - £2.90</button>
-    <button>Latte - £3.00</button>
-    <button>English Breakfast Tea - £2.50</button>
-    <button>Hot Chocolate - £3.20</button>
-    <button>Expresso - £2.50</button>
-    <button>Speciality Tea - £2.80</button>
-    <button>Mocha - £3.20</button>
+    <div class="menu">
 
-    <h3>Food</h3>
+        <h2>Menu</h2>
 
-    <button>Bacon Bap - £3.00</button>
-    <button>Sausage Bap - £3.00</button>
-    <button>Bacon & Sausage Bap - £4.00</button>
-    
-   <h3>Snacks</h3>
+        <h3>Hot Drinks</h3>
 
-   <button>Bakery - £3.00</button>
-   <button>KitKat - £1.50</button>
-   <button>Starburst - £1.20</button>
-   <button>Haribo - £2.50</button>
-   <button>Fruit Pastilles - £1.20</button>
-   <button>Skittles - £1.20</button>
-   <button>M&Ms - £1.20</button>
-   <button>Walkers Crisps - £1.30</button>
-   <button>Veggie Straws - £1.30</button>
-  
+        <button>Americano - £2.80</button>
 
-   <h3>Cold Drinks</h3>
+        <button>Cappuccino - £3.00</button>
 
-   <button>Pepsi Max - £1.60</button>
-   <button>Fanta - £1.60</button>
-   <button>Tango - £1.60</button>
-   <button>Lucozade - £2.50</button>
-   <button>Juice Carton - £1.60</button>
-   <button>Fruit Shoot - £1.20</button>
-   <button>Bottled Water - £1.60</button>
-   
-   
-   <h3>Extras</h3>
+        <button>Flat White - £2.90</button>
 
-   <button>Regular Oreo Milkshake - £4.95</button>
-   <button>Regular Biscoff Milkshake - £4.95</button>
-   <button>Iced Latte - £3.95</button>
-   <button>Alcohol - £4.50</button>
-   
+        <button>Latte - £3.00</button>
+
+        <button>English Breakfast Tea - £2.50</button>
+
+        <button>Hot Chocolate - £3.20</button>
+
+        <button>Espresso - £2.50</button>
+
+        <button>Speciality Tea - £2.80</button>
+
+        <button>Mocha - £3.20</button>
+
+        <h3>Food</h3>
+
+        <button>Bacon Bap - £3.00</button>
+
+        <button>Sausage Bap - £3.00</button>
+
+        <button>Bacon &amp; Sausage Bap - £4.00</button>
+
+        <h3>Snacks</h3>
+
+        <button>Bakery - £3.00</button>
+
+        <button>KitKat - £1.50</button>
+
+        <button>Starburst - £1.20</button>
+
+        <button>Haribo - £2.50</button>
+
+        <button>Fruit Pastilles - £1.20</button>
+
+        <button>Skittles - £1.20</button>
+
+        <button>M&amp;Ms - £1.20</button>
+
+        <button>Walkers Crisps - £1.30</button>
+
+        <button>Veggie Straws - £1.30</button>
+
+        <h3>Cold Drinks</h3>
+
+        <button>Pepsi Max - £1.60</button>
+
+        <button>Fanta - £1.60</button>
+
+        <button>Tango - £1.60</button>
+
+        <button>Lucozade - £2.50</button>
+
+        <button>Juice Carton - £1.60</button>
+
+        <button>Fruit Shoot - £1.20</button>
+
+        <button>Bottled Water - £1.60</button>
+
+        <h3>Extras</h3>
+
+        <button>Regular Oreo Milkshake - £4.95</button>
+
+        <button>Regular Biscoff Milkshake - £4.95</button>
+
+        <button>Iced Latte - £3.95</button>
+
+    </div>
+
 </body>
+
 </html>
+
