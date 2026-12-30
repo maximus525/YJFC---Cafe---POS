@@ -4,341 +4,345 @@
 
 <head>
 
-    <meta charset="UTF-8">
+<meta charset="UTF-8">
 
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <title>YJFC Cafe Till</title>
+<title>YJFC Cafe Till</title>
 
-    <style>
+<style>
 
-        * {
+* {
 
-            box-sizing: border-box;
+    box-sizing: border-box;
 
-        }
+}
 
-        body {
+body {
 
-            background-color: #f5f1e8;
+    background: #f5f1e8;
 
-            font-family: Arial, sans-serif;
+    font-family: Arial, sans-serif;
 
-            margin: 20px;
+    margin: 20px;
 
-            color: #171717;
+    color: #171717;
 
-        }
+}
 
-        h1 {
+h1 {
 
-            background-color: #171717;
+    background: #171717;
 
-            color: white;
+    color: white;
 
-            padding: 20px;
+    padding: 20px;
 
-            text-align: center;
+    text-align: center;
 
-            border-radius: 8px;
+    border-radius: 8px;
 
-        }
+}
 
-        h2 {
+h2 {
 
-            text-align: center;
+    margin-top: 10px;
 
-            margin-top: 10px;
+}
 
-        }
+.main-nav {
 
-        h3 {
+    display: flex;
 
-            border-bottom: 2px solid #171717;
+    gap: 8px;
 
-            padding-bottom: 8px;
+    margin: 15px 0;
 
-            margin-top: 25px;
+}
 
-            grid-column: 1 / -1;
+.main-nav button {
 
-        }
+    flex: 1;
 
-        .menu {
+    background: #171717;
 
-            max-width: 1400px;
+    color: white;
 
-            margin: auto;
+}
 
-            display: grid;
+.main-nav button.active {
 
-            grid-template-columns: minmax(0, 2fr) minmax(280px, 1fr);
+    background: #555;
 
-            gap: 25px;
+}
 
-            align-items: start;
+.category-nav {
 
-        }
+    display: flex;
 
-        .products-panel {
+    gap: 8px;
 
-            min-width: 0;
+    flex-wrap: wrap;
 
-            display: grid;
+    margin-bottom: 20px;
 
-            grid-template-columns: repeat(3, minmax(0, 1fr));
+}
 
-            gap: 8px;
+.category-nav button {
 
-            align-content: start;
+    flex: 1;
 
-        }
+    min-width: 100px;
 
-        .products-panel h2,
+    background: #e8e0d2;
 
-        .products-panel h3 {
+    font-weight: bold;
 
-            grid-column: 1 / -1;
+}
 
-        }
+.category-nav button.active {
 
-        button {
+    background: #171717;
 
-            background-color: white;
+    color: white;
 
-            color: #171717;
+}
 
-            border: 1px solid #171717;
+button {
 
-            border-radius: 6px;
+    border: 1px solid #171717;
 
-            padding: 14px 8px;
+    border-radius: 6px;
 
-            margin: 0;
+    padding: 13px 8px;
 
-            font-size: 14px;
+    font-size: 14px;
 
-            cursor: pointer;
+    cursor: pointer;
 
-            min-height: 55px;
+    min-height: 50px;
 
-        }
+}
 
-        button:hover {
+button:hover {
 
-            background-color: #e8e0d2;
+    opacity: 0.85;
 
-        }
+}
 
-        .products-panel button {
+.menu {
 
-            width: 100%;
+    max-width: 1400px;
 
-        }
+    margin: auto;
 
-        .basket-panel {
+    display: grid;
 
-            background-color: white;
+    grid-template-columns: minmax(0, 2fr) minmax(280px, 1fr);
 
-            border: 2px solid #171717;
+    gap: 25px;
 
-            border-radius: 10px;
+    align-items: start;
 
-            padding: 18px;
+}
 
-            min-height: 550px;
+.products-panel {
 
-            position: sticky;
+    display: grid;
 
-            top: 20px;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
 
-        }
+    gap: 8px;
 
-        .basket-item {
+    min-width: 0;
 
-            border-bottom: 1px solid #ddd;
+}
 
-            padding: 8px 0;
+.products-panel button {
 
-        }
+    width: 100%;
 
-        .basket-item p {
+    background: white;
 
-            margin: 5px 0;
+}
 
-        }
+.basket-panel {
 
-        .remove-button {
+    background: white;
 
-            min-height: auto;
+    border: 2px solid #171717;
 
-            padding: 6px 10px;
+    border-radius: 10px;
 
-            font-size: 12px;
+    padding: 18px;
 
-            margin-top: 5px;
+    min-height: 550px;
 
-        }
+    position: sticky;
 
-        .total {
+    top: 20px;
 
-            font-size: 23px;
+}
 
-            font-weight: bold;
+.basket-item {
 
-            border-top: 2px solid #171717;
+    border-bottom: 1px solid #ddd;
 
-            padding-top: 18px;
+    padding: 8px 0;
 
-            margin-top: 20px;
+}
 
-        }
+.basket-item p {
 
-        .checkout-button {
+    margin: 5px 0;
 
-            width: 48%;
+}
 
-            background-color: #171717;
+.remove-button {
 
-            color: white;
+    min-height: auto;
 
-            margin-top: 15px;
+    padding: 6px 10px;
 
-        }
+    font-size: 12px;
 
-        .checkout-button:hover {
+}
 
-            background-color: #444;
+.total {
 
-        }
+    font-size: 23px;
 
-        #paymentMessage {
+    font-weight: bold;
 
-            font-size: 14px;
+    border-top: 2px solid #171717;
 
-            margin-top: 15px;
+    padding-top: 18px;
 
-        }
+    margin-top: 20px;
 
-        @media (max-width: 700px) {
+}
 
-            .menu {
+.checkout-button {
 
-                grid-template-columns: 1fr;
+    width: 48%;
 
-            }
+    background: #171717;
 
-            .basket-panel {
+    color: white;
 
-                position: static;
+    margin-top: 15px;
 
-                min-height: 300px;
+}
 
-            }
+#paymentMessage {
 
-        }
+    font-size: 14px;
 
-        @media (max-width: 380px) {
+    margin-top: 15px;
 
-            .products-panel {
+}
 
-                grid-template-columns: repeat(2, minmax(0, 1fr));
+.page {
 
-            }
+    display: none;
 
-        }
+}
 
-    </style>
+.page.active {
+
+    display: block;
+
+}
+
+.placeholder {
+
+    background: white;
+
+    border: 1px solid #ddd;
+
+    border-radius: 8px;
+
+    padding: 25px;
+
+    margin-top: 20px;
+
+}
+
+@media (max-width: 700px) {
+
+    .menu {
+
+        grid-template-columns: 1fr;
+
+    }
+
+    .basket-panel {
+
+        position: static;
+
+        min-height: 300px;
+
+    }
+
+    .products-panel {
+
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+
+    }
+
+}
+
+</style>
 
 </head>
 
 <body>
 
-    <h1>YJFC CAFE</h1>
+<h1>YJFC CAFE</h1>
+
+<!-- MAIN APP NAVIGATION -->
+
+<div class="main-nav">
+
+    <button class="active" data-page="tillPage">Till</button>
+
+    <button data-page="staffPage">Staff</button>
+
+    <button data-page="reportsPage">Reports</button>
+
+    <button data-page="stockPage">Stock</button>
+
+</div>
+
+<!-- TILL PAGE -->
+
+<div id="tillPage" class="page active">
+
+    <!-- PRODUCT CATEGORY NAVIGATION -->
+
+    <div class="category-nav">
+
+        <button class="active" data-category="Hot Drinks">Hot Drinks</button>
+
+        <button data-category="Food">Food</button>
+
+        <button data-category="Snacks">Snacks</button>
+
+        <button data-category="Cold Drinks">Cold Drinks</button>
+
+        <button data-category="Extras">Extras</button>
+
+    </div>
 
     <div class="menu">
 
-        <!-- PRODUCTS ON THE LEFT -->
+        <div>
 
-        <div class="products-panel">
+            <h2 id="categoryTitle">Hot Drinks</h2>
 
-            <h2>Menu</h2>
-
-            <h3>Hot Drinks</h3>
-
-            <button>Americano - £2.80</button>
-
-            <button>Cappuccino - £3.00</button>
-
-            <button>Flat White - £2.90</button>
-
-            <button>Latte - £3.00</button>
-
-            <button>English Breakfast Tea - £2.50</button>
-
-            <button>Hot Chocolate - £3.20</button>
-
-            <button>Espresso - £2.50</button>
-
-            <button>Speciality Tea - £2.80</button>
-
-            <button>Mocha - £3.20</button>
-
-            <h3>Food</h3>
-
-            <button>Bacon Bap - £3.00</button>
-
-            <button>Sausage Bap - £3.00</button>
-
-            <button>Bacon &amp; Sausage Bap - £4.00</button>
-
-            <h3>Snacks</h3>
-
-            <button>Bakery - £3.00</button>
-
-            <button>KitKat - £1.50</button>
-
-            <button>Starburst - £1.20</button>
-
-            <button>Haribo - £2.50</button>
-
-            <button>Fruit Pastilles - £1.20</button>
-
-            <button>Skittles - £1.20</button>
-
-            <button>M&amp;Ms - £1.20</button>
-
-            <button>Walkers Crisps - £1.30</button>
-
-            <button>Veggie Straws - £1.30</button>
-
-            <h3>Cold Drinks</h3>
-
-            <button>Pepsi Max - £1.60</button>
-
-            <button>Fanta - £1.60</button>
-
-            <button>Tango - £1.60</button>
-
-            <button>Lucozade - £2.50</button>
-
-            <button>Juice Carton - £1.60</button>
-
-            <button>Fruit Shoot - £1.20</button>
-
-            <button>Bottled Water - £1.60</button>
-
-            <h3>Extras</h3>
-
-            <button>Regular Oreo Milkshake - £4.95</button>
-
-            <button>Regular Biscoff Milkshake - £4.95</button>
-
-            <button>Iced Latte - £3.95</button>
+            <div class="products-panel" id="products"></div>
 
         </div>
-
-        <!-- BASKET ON THE RIGHT -->
 
         <div class="basket-panel">
 
@@ -376,147 +380,333 @@
 
     </div>
 
-    <!-- JAVASCRIPT -->
+</div>
 
-    <script>
+<!-- STAFF PAGE -->
 
-        const basket = {};
+<div id="staffPage" class="page">
 
-        function addToBasket(name, price) {
+    <div class="placeholder">
 
-            if (basket[name]) {
+        <h2>Staff</h2>
 
-                basket[name].quantity++;
+        <p>The staff area will be built here next.</p>
 
-            } else {
+    </div>
 
-                basket[name] = {
+</div>
 
-                    price: price,
+<!-- REPORTS PAGE -->
 
-                    quantity: 1
+<div id="reportsPage" class="page">
 
-                };
+    <div class="placeholder">
 
-            }
+        <h2>Reports</h2>
 
-            updateBasket();
+        <p>Owner access and secure sign-in will be added before any private sales information is shown.</p>
 
-        }
+    </div>
 
-        function updateBasket() {
+</div>
 
-            const basketArea = document.getElementById("basket");
+<!-- STOCK PAGE -->
 
-            const totalArea = document.getElementById("total");
+<div id="stockPage" class="page">
 
-            basketArea.innerHTML = "";
+    <div class="placeholder">
 
-            let total = 0;
+        <h2>Stock</h2>
 
-            for (const name in basket) {
+        <p>Owner access and secure sign-in will be added before stock management is enabled.</p>
 
-                const item = basket[name];
+    </div>
 
-                const itemTotal = item.price * item.quantity;
+</div>
 
-                total += itemTotal;
+<script>
 
-                const itemDiv = document.createElement("div");
+// PRODUCT LIST
 
-                itemDiv.className = "basket-item";
+const products = {
 
-                const itemText = document.createElement("p");
+    "Hot Drinks": [
 
-                itemText.textContent =
+        ["Americano", 2.80],
 
-                    name + " x " + item.quantity +
+        ["Cappuccino", 3.00],
 
-                    " - £" + itemTotal.toFixed(2);
+        ["Flat White", 2.90],
 
-                const removeButton = document.createElement("button");
+        ["Latte", 3.00],
 
-                removeButton.className = "remove-button";
+        ["English Breakfast Tea", 2.50],
 
-                removeButton.textContent = "Remove";
+        ["Hot Chocolate", 3.20],
 
-                removeButton.addEventListener("click", function() {
+        ["Espresso", 2.50],
 
-                    removeFromBasket(name);
+        ["Speciality Tea", 2.80],
 
-                });
+        ["Mocha", 3.20]
 
-                itemDiv.appendChild(itemText);
+    ],
 
-                itemDiv.appendChild(removeButton);
+    "Food": [
 
-                basketArea.appendChild(itemDiv);
+        ["Bacon Bap", 3.00],
 
-            }
+        ["Sausage Bap", 3.00],
 
-            if (total === 0) {
+        ["Bacon & Sausage Bap", 4.00]
 
-                basketArea.innerHTML = "<p>Your basket is empty.</p>";
+    ],
 
-            }
+    "Snacks": [
 
-            totalArea.textContent = total.toFixed(2);
+        ["Bakery", 3.00],
 
-        }
+        ["KitKat", 1.50],
 
-        function removeFromBasket(name) {
+        ["Starburst", 1.20],
+
+        ["Haribo", 2.50],
+
+        ["Fruit Pastilles", 1.20],
+
+        ["Skittles", 1.20],
+
+        ["M&Ms", 1.20],
+
+        ["Walkers Crisps", 1.30],
+
+        ["Veggie Straws", 1.30]
+
+    ],
+
+    "Cold Drinks": [
+
+        ["Pepsi Max", 1.60],
+
+        ["Fanta", 1.60],
+
+        ["Tango", 1.60],
+
+        ["Lucozade", 2.50],
+
+        ["Juice Carton", 1.60],
+
+        ["Fruit Shoot", 1.20],
+
+        ["Bottled Water", 1.60]
+
+    ],
+
+    "Extras": [
+
+        ["Regular Oreo Milkshake", 4.95],
+
+        ["Regular Biscoff Milkshake", 4.95],
+
+        ["Iced Latte", 3.95]
+
+    ]
+
+};
+
+// BASKET
+
+const basket = {};
+
+function showCategory(category) {
+
+    document.getElementById("categoryTitle").textContent = category;
+
+    const productsArea = document.getElementById("products");
+
+    productsArea.innerHTML = "";
+
+    products[category].forEach(product => {
+
+        const name = product[0];
+
+        const price = product[1];
+
+        const button = document.createElement("button");
+
+        button.textContent = name + " - £" + price.toFixed(2);
+
+        button.addEventListener("click", function() {
+
+            addToBasket(name, price);
+
+        });
+
+        productsArea.appendChild(button);
+
+    });
+
+    document.querySelectorAll("[data-category]").forEach(button => {
+
+        button.classList.toggle(
+
+            "active",
+
+            button.dataset.category === category
+
+        );
+
+    });
+
+}
+
+function addToBasket(name, price) {
+
+    if (basket[name]) {
+
+        basket[name].quantity++;
+
+    } else {
+
+        basket[name] = {
+
+            price: price,
+
+            quantity: 1
+
+        };
+
+    }
+
+    updateBasket();
+
+}
+
+function updateBasket() {
+
+    const basketArea = document.getElementById("basket");
+
+    const totalArea = document.getElementById("total");
+
+    basketArea.innerHTML = "";
+
+    let total = 0;
+
+    for (const name in basket) {
+
+        const item = basket[name];
+
+        const itemTotal = item.price * item.quantity;
+
+        total += itemTotal;
+
+        const itemDiv = document.createElement("div");
+
+        itemDiv.className = "basket-item";
+
+        const itemText = document.createElement("p");
+
+        itemText.textContent =
+
+            name + " x " + item.quantity +
+
+            " - £" + itemTotal.toFixed(2);
+
+        const removeButton = document.createElement("button");
+
+        removeButton.className = "remove-button";
+
+        removeButton.textContent = "Remove";
+
+        removeButton.addEventListener("click", function() {
 
             delete basket[name];
 
             updateBasket();
 
-        }
+        });
 
-        // PRODUCT BUTTONS
+        itemDiv.appendChild(itemText);
 
-        document.querySelectorAll(".products-panel button").forEach(button => {
+        itemDiv.appendChild(removeButton);
 
-            button.addEventListener("click", function() {
+        basketArea.appendChild(itemDiv);
 
-                const text = this.textContent.trim();
+    }
 
-                const priceMatch = text.match(/£([\d.]+)/);
+    if (total === 0) {
 
-                if (priceMatch) {
+        basketArea.innerHTML = "<p>Your basket is empty.</p>";
 
-                    const price = Number(priceMatch[1]);
+    }
 
-                    const name = text.replace(/ - £[\d.]+/, "");
+    totalArea.textContent = total.toFixed(2);
 
-                    addToBasket(name, price);
+}
 
-                }
+// CATEGORY BUTTONS
 
-            });
+document.querySelectorAll("[data-category]").forEach(button => {
+
+    button.addEventListener("click", function() {
+
+        showCategory(this.dataset.category);
+
+    });
+
+});
+
+// MAIN PAGE BUTTONS
+
+document.querySelectorAll("[data-page]").forEach(button => {
+
+    button.addEventListener("click", function() {
+
+        document.querySelectorAll(".page").forEach(page => {
+
+            page.classList.remove("active");
 
         });
 
-        // CASH BUTTON
+        document.getElementById(this.dataset.page).classList.add("active");
 
-        document.getElementById("cashButton").addEventListener("click", function() {
+        document.querySelectorAll("[data-page]").forEach(navButton => {
 
-            document.getElementById("paymentMessage").textContent =
-
-                "Cash selected. Payment not yet recorded.";
+            navButton.classList.remove("active");
 
         });
 
-        // CARD BUTTON
+        this.classList.add("active");
 
-        document.getElementById("cardButton").addEventListener("click", function() {
+    });
 
-            document.getElementById("paymentMessage").textContent =
+});
 
-                "Card selected. Payment not yet recorded.";
+// CASH BUTTON
 
-        });
+document.getElementById("cashButton").addEventListener("click", function() {
 
-    </script>
+    document.getElementById("paymentMessage").textContent =
+
+        "Cash selected. Payment has not yet been recorded.";
+
+});
+
+// CARD BUTTON
+
+document.getElementById("cardButton").addEventListener("click", function() {
+
+    document.getElementById("paymentMessage").textContent =
+
+        "Square connection is not set up yet.";
+
+});
+
+// OPEN ON HOT DRINKS
+
+showCategory("Hot Drinks");
+
+</script>
 
 </body>
 
