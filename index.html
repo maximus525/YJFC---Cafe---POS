@@ -12,6 +12,12 @@
 
     <style>
 
+        * {
+
+            box-sizing: border-box;
+
+        }
+
         body {
 
             background-color: #f5f1e8;
@@ -42,6 +48,8 @@
 
             text-align: center;
 
+            margin-top: 10px;
+
         }
 
         h3 {
@@ -51,6 +59,46 @@
             padding-bottom: 8px;
 
             margin-top: 25px;
+
+            grid-column: 1 / -1;
+
+        }
+
+        .menu {
+
+            max-width: 1400px;
+
+            margin: auto;
+
+            display: grid;
+
+            grid-template-columns: minmax(0, 2fr) minmax(280px, 1fr);
+
+            gap: 25px;
+
+            align-items: start;
+
+        }
+
+        .products-panel {
+
+            min-width: 0;
+
+            display: grid;
+
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+
+            gap: 8px;
+
+            align-content: start;
+
+        }
+
+        .products-panel h2,
+
+        .products-panel h3 {
+
+            grid-column: 1 / -1;
 
         }
 
@@ -64,13 +112,15 @@
 
             border-radius: 6px;
 
-            padding: 14px;
+            padding: 14px 8px;
 
-            margin: 5px;
+            margin: 0;
 
-            font-size: 15px;
+            font-size: 14px;
 
             cursor: pointer;
+
+            min-height: 55px;
 
         }
 
@@ -80,11 +130,121 @@
 
         }
 
-        .menu {
+        .products-panel button {
 
-            max-width: 1000px;
+            width: 100%;
 
-            margin: auto;
+        }
+
+        .basket-panel {
+
+            background-color: white;
+
+            border: 2px solid #171717;
+
+            border-radius: 10px;
+
+            padding: 18px;
+
+            min-height: 550px;
+
+            position: sticky;
+
+            top: 20px;
+
+        }
+
+        .basket-item {
+
+            border-bottom: 1px solid #ddd;
+
+            padding: 8px 0;
+
+        }
+
+        .basket-item p {
+
+            margin: 5px 0;
+
+        }
+
+        .remove-button {
+
+            min-height: auto;
+
+            padding: 6px 10px;
+
+            font-size: 12px;
+
+            margin-top: 5px;
+
+        }
+
+        .total {
+
+            font-size: 23px;
+
+            font-weight: bold;
+
+            border-top: 2px solid #171717;
+
+            padding-top: 18px;
+
+            margin-top: 20px;
+
+        }
+
+        .checkout-button {
+
+            width: 48%;
+
+            background-color: #171717;
+
+            color: white;
+
+            margin-top: 15px;
+
+        }
+
+        .checkout-button:hover {
+
+            background-color: #444;
+
+        }
+
+        #paymentMessage {
+
+            font-size: 14px;
+
+            margin-top: 15px;
+
+        }
+
+        @media (max-width: 700px) {
+
+            .menu {
+
+                grid-template-columns: 1fr;
+
+            }
+
+            .basket-panel {
+
+                position: static;
+
+                min-height: 300px;
+
+            }
+
+        }
+
+        @media (max-width: 380px) {
+
+            .products-panel {
+
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+
+            }
 
         }
 
@@ -96,117 +256,265 @@
 
     <h1>YJFC CAFE</h1>
 
-    <p style="text-align:center;">
-
-        Cafe Point of Sale System
-
-    </p>
-
     <div class="menu">
-        
-    <div class="product-pannel">
-        
-        <h2>Menu</h2>
 
-        <h3>Hot Drinks</h3>
+        <!-- PRODUCTS ON THE LEFT -->
 
-        <button>Americano - £2.80</button>
+        <div class="products-panel">
 
-        <button>Cappuccino - £3.00</button>
+            <h2>Menu</h2>
 
-        <button>Flat White - £2.90</button>
+            <h3>Hot Drinks</h3>
 
-        <button>Latte - £3.00</button>
+            <button>Americano - £2.80</button>
 
-        <button>English Breakfast Tea - £2.50</button>
+            <button>Cappuccino - £3.00</button>
 
-        <button>Hot Chocolate - £3.20</button>
+            <button>Flat White - £2.90</button>
 
-        <button>Espresso - £2.50</button>
+            <button>Latte - £3.00</button>
 
-        <button>Speciality Tea - £2.80</button>
+            <button>English Breakfast Tea - £2.50</button>
 
-        <button>Mocha - £3.20</button>
+            <button>Hot Chocolate - £3.20</button>
 
-        <h3>Food</h3>
+            <button>Espresso - £2.50</button>
 
-        <button>Bacon Bap - £3.00</button>
+            <button>Speciality Tea - £2.80</button>
 
-        <button>Sausage Bap - £3.00</button>
+            <button>Mocha - £3.20</button>
 
-        <button>Bacon &amp; Sausage Bap - £4.00</button>
+            <h3>Food</h3>
 
-        <h3>Snacks</h3>
+            <button>Bacon Bap - £3.00</button>
 
-        <button>Bakery - £3.00</button>
+            <button>Sausage Bap - £3.00</button>
 
-        <button>KitKat - £1.50</button>
+            <button>Bacon &amp; Sausage Bap - £4.00</button>
 
-        <button>Starburst - £1.20</button>
+            <h3>Snacks</h3>
 
-        <button>Haribo - £2.50</button>
+            <button>Bakery - £3.00</button>
 
-        <button>Fruit Pastilles - £1.20</button>
+            <button>KitKat - £1.50</button>
 
-        <button>Skittles - £1.20</button>
+            <button>Starburst - £1.20</button>
 
-        <button>M&Ms - £1.20</button>
+            <button>Haribo - £2.50</button>
 
-        <button>Walkers Crisps - £1.30</button>
+            <button>Fruit Pastilles - £1.20</button>
 
-        <button>Veggie Straws - £1.30</button>
+            <button>Skittles - £1.20</button>
 
-        <h3>Cold Drinks</h3>
+            <button>M&amp;Ms - £1.20</button>
 
-        <button>Pepsi Max - £1.60</button>
+            <button>Walkers Crisps - £1.30</button>
 
-        <button>Fanta - £1.60</button>
+            <button>Veggie Straws - £1.30</button>
 
-        <button>Tango - £1.60</button>
+            <h3>Cold Drinks</h3>
 
-        <button>Lucozade - £2.50</button>
+            <button>Pepsi Max - £1.60</button>
 
-        <button>Juice Carton - £1.60</button>
+            <button>Fanta - £1.60</button>
 
-        <button>Fruit Shoot - £1.20</button>
+            <button>Tango - £1.60</button>
 
-        <button>Bottled Water - £1.60</button>
+            <button>Lucozade - £2.50</button>
 
-        <h3>Extras</h3>
+            <button>Juice Carton - £1.60</button>
 
-        <button>Regular Oreo Milkshake - £4.95</button>
+            <button>Fruit Shoot - £1.20</button>
 
-        <button>Regular Biscoff Milkshake - £4.95</button>
+            <button>Bottled Water - £1.60</button>
 
-        <button>Iced Latte - £3.95</button
-                                      
-        <div class="basket-panel">
+            <h3>Extras</h3>
 
-        <h2>Your Order</h2>
+            <button>Regular Oreo Milkshake - £4.95</button>
 
-        <div id="basket">
+            <button>Regular Biscoff Milkshake - £4.95</button>
 
-            <p>Your basket is empty.</p>
+            <button>Iced Latte - £3.95</button>
 
         </div>
 
-        <hr>
+        <!-- BASKET ON THE RIGHT -->
 
-        <h2>Total: £<span id="total">0.00</span></h2>
+        <div class="basket-panel">
 
-        <button class="checkout-button">Cash</button>
+            <h2>Your Order</h2>
 
-        <button class="checkout-button">Card</button>
+            <div id="basket">
+
+                <p>Your basket is empty.</p>
+
+            </div>
+
+            <div class="total">
+
+                Total: £<span id="total">0.00</span>
+
+            </div>
+
+            <h3>Payment</h3>
+
+            <button class="checkout-button" id="cashButton">
+
+                Cash
+
+            </button>
+
+            <button class="checkout-button" id="cardButton">
+
+                Card
+
+            </button>
+
+            <p id="paymentMessage"></p>
+
+        </div>
 
     </div>
 
-</div>
+    <!-- JAVASCRIPT -->
 
-        <script>
+    <script>
 
         const basket = {};
 
-        // Your basket JavaScript goes here
+        function addToBasket(name, price) {
+
+            if (basket[name]) {
+
+                basket[name].quantity++;
+
+            } else {
+
+                basket[name] = {
+
+                    price: price,
+
+                    quantity: 1
+
+                };
+
+            }
+
+            updateBasket();
+
+        }
+
+        function updateBasket() {
+
+            const basketArea = document.getElementById("basket");
+
+            const totalArea = document.getElementById("total");
+
+            basketArea.innerHTML = "";
+
+            let total = 0;
+
+            for (const name in basket) {
+
+                const item = basket[name];
+
+                const itemTotal = item.price * item.quantity;
+
+                total += itemTotal;
+
+                const itemDiv = document.createElement("div");
+
+                itemDiv.className = "basket-item";
+
+                const itemText = document.createElement("p");
+
+                itemText.textContent =
+
+                    name + " x " + item.quantity +
+
+                    " - £" + itemTotal.toFixed(2);
+
+                const removeButton = document.createElement("button");
+
+                removeButton.className = "remove-button";
+
+                removeButton.textContent = "Remove";
+
+                removeButton.addEventListener("click", function() {
+
+                    removeFromBasket(name);
+
+                });
+
+                itemDiv.appendChild(itemText);
+
+                itemDiv.appendChild(removeButton);
+
+                basketArea.appendChild(itemDiv);
+
+            }
+
+            if (total === 0) {
+
+                basketArea.innerHTML = "<p>Your basket is empty.</p>";
+
+            }
+
+            totalArea.textContent = total.toFixed(2);
+
+        }
+
+        function removeFromBasket(name) {
+
+            delete basket[name];
+
+            updateBasket();
+
+        }
+
+        // PRODUCT BUTTONS
+
+        document.querySelectorAll(".products-panel button").forEach(button => {
+
+            button.addEventListener("click", function() {
+
+                const text = this.textContent.trim();
+
+                const priceMatch = text.match(/£([\d.]+)/);
+
+                if (priceMatch) {
+
+                    const price = Number(priceMatch[1]);
+
+                    const name = text.replace(/ - £[\d.]+/, "");
+
+                    addToBasket(name, price);
+
+                }
+
+            });
+
+        });
+
+        // CASH BUTTON
+
+        document.getElementById("cashButton").addEventListener("click", function() {
+
+            document.getElementById("paymentMessage").textContent =
+
+                "Cash selected. Payment not yet recorded.";
+
+        });
+
+        // CARD BUTTON
+
+        document.getElementById("cardButton").addEventListener("click", function() {
+
+            document.getElementById("paymentMessage").textContent =
+
+                "Card selected. Payment not yet recorded.";
+
+        });
 
     </script>
 
