@@ -344,6 +344,70 @@ button:hover {
     margin-top: 15px;
 }
 
+.report-menu,
+.report-filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 15px 0 20px;
+}
+
+.report-menu button,
+.report-filters button {
+    background: #e8e0d2;
+    font-weight: bold;
+}
+
+.report-menu button.active,
+.report-filters button.active {
+    background: #171717;
+    color: white;
+}
+
+.report-view {
+    display: none;
+}
+
+.report-view.active {
+    display: block;
+}
+
+.report-summary {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 12px;
+    margin: 20px 0;
+}
+
+.report-card,
+.report-detail {
+    background: white;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    padding: 18px;
+}
+
+.report-card strong {
+    display: block;
+    font-size: 28px;
+    margin-top: 8px;
+}
+
+.report-detail {
+    margin: 10px 0;
+}
+
+.report-detail p {
+    margin: 6px 0;
+}
+
+.report-date {
+    padding: 12px;
+    border: 1px solid #aaa;
+    border-radius: 6px;
+    font: inherit;
+}
+
 @media (max-width: 700px) {
 
     .menu {
@@ -681,13 +745,76 @@ button:hover {
 
 <div id="reportsPage" class="page">
 
-    <div class="placeholder">
+    <h2>Reports</h2>
 
-        <h2>Reports</h2>
+    <nav class="report-menu" aria-label="Report sections">
 
-        <p>Owner access and secure sign-in will be added before any private sales information is shown.</p>
+        <button class="active" data-report="salesReport">Sales</button>
 
-    </div>
+        <button data-report="productSalesReport">Product Sales</button>
+
+        <button data-report="paymentReport">Cash &amp; Card</button>
+
+        <button data-report="staffOrdersReport">Staff Orders</button>
+
+    </nav>
+
+    <section id="salesReport" class="report-view active">
+
+        <h3>Sales</h3>
+
+        <div class="report-filters" aria-label="Sales date range">
+
+            <button class="active" data-sales-period="today">Today</button>
+
+            <button data-sales-period="week">This week</button>
+
+            <button data-sales-period="month">This month</button>
+
+            <button data-sales-period="all">All time</button>
+
+            <label>
+                Choose date
+                <input class="report-date" id="salesDate" type="date">
+            </label>
+
+        </div>
+
+        <div id="salesSummary" class="report-summary"></div>
+
+        <h3>Sales details</h3>
+
+        <div id="salesDetails"></div>
+
+    </section>
+
+    <section id="productSalesReport" class="report-view">
+
+        <h3>Product Sales (all time)</h3>
+
+        <div id="productSalesDetails"></div>
+
+    </section>
+
+    <section id="paymentReport" class="report-view">
+
+        <h3>Cash &amp; Card</h3>
+
+        <div id="paymentSummary" class="report-summary"></div>
+
+        <div id="paymentDetails"></div>
+
+    </section>
+
+    <section id="staffOrdersReport" class="report-view">
+
+        <h3>Staff Orders</h3>
+
+        <p>Staff consumption is listed separately and is not included in customer sales.</p>
+
+        <div id="staffOrderDetails"></div>
+
+    </section>
 
 </div>
 
@@ -932,6 +1059,451 @@ function updateBasket() {
 
 }
 
+const salesStorageKey = "yjfcSalesRecords";
+let salesPeriod = "today";
+
+function readLocalRecords(storageKey, label) {
+
+    let records;
+
+    try {
+
+        records = JSON.parse(localStorage.getItem(storageKey) || "[]");
+
+    } catch (error) {
+
+        console.error("Could not read " + label + ".", error);
+
+        return null;
+
+    }
+
+    if (!Array.isArray(records)) {
+
+        console.error(label + " are invalid.");
+
+        return null;
+
+    }
+
+    return records;
+
+}
+
+function getSaleDate(sale) {
+
+    const date = new Date(sale.createdAt);
+
+    return Number.isNaN(date.getTime()) ? null : date;
+
+}
+
+function localDateKey(date) {
+
+    const year = date.getFullYear();
+    const month = String(date.getMonth() + 1).padStart(2, "0");
+    const day = String(date.getDate()).padStart(2, "0");
+
+    return year + "-" + month + "-" + day;
+
+}
+
+function getSalesForSelectedPeriod(records) {
+
+    const selectedDate = document.getElementById("salesDate").value;
+
+    if (selectedDate) {
+
+        return records.filter(sale => {
+
+            const date = getSaleDate(sale);
+
+            return date && localDateKey(date) === selectedDate;
+
+        });
+
+    }
+
+    const now = new Date();
+    let start = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    let end = new Date(start);
+    end.setDate(end.getDate() + 1);
+
+    if (salesPeriod === "week") {
+
+        const daysSinceMonday = (start.getDay() + 6) % 7;
+        start.setDate(start.getDate() - daysSinceMonday);
+        end = new Date(start);
+        end.setDate(end.getDate() + 7);
+
+    } else if (salesPeriod === "month") {
+
+        start = new Date(now.getFullYear(), now.getMonth(), 1);
+        end = new Date(now.getFullYear(), now.getMonth() + 1, 1);
+
+    } else if (salesPeriod === "all") {
+
+        return records;
+
+    }
+
+    return records.filter(sale => {
+
+        const date = getSaleDate(sale);
+
+        return date && date >= start && date < end;
+
+    });
+
+}
+
+function formatCurrency(amount) {
+
+    return "£" + amount.toFixed(2);
+
+}
+
+function createReportCard(label, value) {
+
+    const card = document.createElement("div");
+    card.className = "report-card";
+
+    const title = document.createElement("span");
+    title.textContent = label;
+
+    const total = document.createElement("strong");
+    total.textContent = value;
+
+    card.appendChild(title);
+    card.appendChild(total);
+
+    return card;
+
+}
+
+function showEmptyReport(area, message) {
+
+    const paragraph = document.createElement("p");
+    paragraph.textContent = message;
+    area.replaceChildren(paragraph);
+
+}
+
+function renderSalesReport(records) {
+
+    const filteredRecords = getSalesForSelectedPeriod(records);
+    const summary = document.getElementById("salesSummary");
+    const details = document.getElementById("salesDetails");
+    const total = filteredRecords.reduce((sum, sale) => {
+
+        const saleTotal = Number(sale.total);
+
+        return sum + (Number.isFinite(saleTotal) ? saleTotal : 0);
+
+    }, 0);
+    const itemCount = filteredRecords.reduce((sum, sale) => {
+
+        if (!Array.isArray(sale.items)) {
+
+            return sum;
+
+        }
+
+        return sum + sale.items.reduce((itemSum, item) => {
+
+            const quantity = Number(item.quantity);
+
+            return itemSum + (Number.isFinite(quantity) ? quantity : 0);
+
+        }, 0);
+
+    }, 0);
+
+    summary.replaceChildren(
+        createReportCard("Sales total", formatCurrency(total)),
+        createReportCard("Orders", String(filteredRecords.length)),
+        createReportCard("Items sold", String(itemCount))
+    );
+    details.replaceChildren();
+
+    if (filteredRecords.length === 0) {
+
+        showEmptyReport(details, "No customer sales recorded for this period.");
+        return;
+
+    }
+
+    filteredRecords
+        .slice()
+        .sort((first, second) => {
+
+            return new Date(second.createdAt) - new Date(first.createdAt);
+
+        })
+        .forEach(sale => {
+
+            const detail = document.createElement("div");
+            detail.className = "report-detail";
+
+            const date = getSaleDate(sale);
+            const heading = document.createElement("strong");
+            heading.textContent = (date ? date.toLocaleString() : "Date unavailable") +
+                " - " + String(sale.paymentMethod || "Payment unknown") +
+                " - " + formatCurrency(Number(sale.total) || 0);
+
+            const items = document.createElement("p");
+            items.textContent = Array.isArray(sale.items)
+                ? sale.items.map(item => item.name + " x " + item.quantity).join(", ")
+                : "Items unavailable";
+
+            detail.appendChild(heading);
+            detail.appendChild(items);
+            details.appendChild(detail);
+
+        });
+
+}
+
+function renderProductSalesReport(records) {
+
+    const quantities = {};
+
+    records.forEach(sale => {
+
+        if (!Array.isArray(sale.items)) {
+
+            return;
+
+        }
+
+        sale.items.forEach(item => {
+
+            const quantity = Number(item.quantity);
+
+            if (typeof item.name === "string" && Number.isFinite(quantity)) {
+
+                quantities[item.name] = (quantities[item.name] || 0) + quantity;
+
+            }
+
+        });
+
+    });
+
+    const details = document.getElementById("productSalesDetails");
+    details.replaceChildren();
+    const productsSold = Object.entries(quantities)
+        .sort((first, second) => second[1] - first[1]);
+
+    if (productsSold.length === 0) {
+
+        showEmptyReport(details, "No customer product sales recorded yet.");
+        return;
+
+    }
+
+    productsSold.forEach(([name, quantity]) => {
+
+        const detail = document.createElement("div");
+        detail.className = "report-detail";
+        detail.textContent = name + ": " + quantity + " sold";
+        details.appendChild(detail);
+
+    });
+
+}
+
+function renderPaymentReport(records) {
+
+    const summary = document.getElementById("paymentSummary");
+    const details = document.getElementById("paymentDetails");
+    const totals = {
+
+        Cash: { amount: 0, orders: 0 },
+        Card: { amount: 0, orders: 0 }
+
+    };
+
+    records.forEach(sale => {
+
+        const method = totals[sale.paymentMethod];
+
+        if (method) {
+
+            const amount = Number(sale.total);
+            method.amount += Number.isFinite(amount) ? amount : 0;
+            method.orders++;
+
+        }
+
+    });
+
+    summary.replaceChildren(
+        createReportCard("Cash total", formatCurrency(totals.Cash.amount)),
+        createReportCard("Cash orders", String(totals.Cash.orders)),
+        createReportCard("Card total", formatCurrency(totals.Card.amount)),
+        createReportCard("Card orders", String(totals.Card.orders))
+    );
+    details.replaceChildren();
+
+    if (records.length === 0) {
+
+        showEmptyReport(details, "No customer sales recorded yet.");
+        return;
+
+    }
+
+    records.slice().reverse().forEach(sale => {
+
+        const detail = document.createElement("div");
+        detail.className = "report-detail";
+        const date = getSaleDate(sale);
+        detail.textContent = (date ? date.toLocaleString() : "Date unavailable") +
+            " - " + String(sale.paymentMethod || "Payment unknown") +
+            " - " + formatCurrency(Number(sale.total) || 0);
+        details.appendChild(detail);
+
+    });
+
+}
+
+function renderStaffOrdersReport() {
+
+    const details = document.getElementById("staffOrderDetails");
+    const records = readLocalRecords("yjfcStaffRecords", "staff consumption records");
+
+    details.replaceChildren();
+
+    if (!records) {
+
+        showEmptyReport(details, "Staff orders could not be read on this device.");
+        return;
+
+    }
+
+    if (records.length === 0) {
+
+        showEmptyReport(details, "No staff orders recorded yet.");
+        return;
+
+    }
+
+    records.slice().reverse().forEach(record => {
+
+        const detail = document.createElement("div");
+        detail.className = "report-detail";
+        const heading = document.createElement("strong");
+        heading.textContent = String(record.staffName || "Staff member") +
+            " - " + String(record.date || "Date unavailable");
+
+        const items = document.createElement("p");
+        items.textContent = Array.isArray(record.items)
+            ? record.items.map(item => item.name + " x " + item.quantity).join(", ")
+            : "Items unavailable";
+
+        detail.appendChild(heading);
+        detail.appendChild(items);
+        details.appendChild(detail);
+
+    });
+
+}
+
+function renderReports() {
+
+    const sales = readLocalRecords(salesStorageKey, "customer sales records");
+    const salesSummary = document.getElementById("salesSummary");
+
+    if (!sales) {
+
+        showEmptyReport(salesSummary, "Customer sales could not be read on this device.");
+        showEmptyReport(document.getElementById("salesDetails"), "Customer sales could not be read on this device.");
+        showEmptyReport(document.getElementById("productSalesDetails"), "Customer sales could not be read on this device.");
+        showEmptyReport(document.getElementById("paymentSummary"), "Customer sales could not be read on this device.");
+        showEmptyReport(document.getElementById("paymentDetails"), "Customer sales could not be read on this device.");
+
+    } else {
+
+        renderSalesReport(sales);
+        renderProductSalesReport(sales);
+        renderPaymentReport(sales);
+
+    }
+
+    renderStaffOrdersReport();
+
+}
+
+function recordSale(paymentMethod) {
+
+    const message = document.getElementById("paymentMessage");
+
+    if (Object.keys(basket).length === 0) {
+
+        message.textContent = "Add at least one item before recording a sale.";
+        return;
+
+    }
+
+    if (paymentMethod === "Card" &&
+        !window.confirm("Confirm that the card payment was completed on your card terminal.")) {
+
+        message.textContent = "Card sale not recorded.";
+        return;
+
+    }
+
+    const records = readLocalRecords(salesStorageKey, "customer sales records");
+
+    if (!records) {
+
+        message.textContent = "Sales records could not be read. The order was not recorded.";
+        return;
+
+    }
+
+    const items = Object.entries(basket).map(([name, item]) => ({
+
+        name: name,
+        price: item.price,
+        quantity: item.quantity
+
+    }));
+    const total = items.reduce((sum, item) => sum + item.price * item.quantity, 0);
+
+    records.push({
+
+        createdAt: new Date().toISOString(),
+        paymentMethod: paymentMethod,
+        items: items,
+        total: Math.round(total * 100) / 100
+
+    });
+
+    try {
+
+        localStorage.setItem(salesStorageKey, JSON.stringify(records));
+
+    } catch (error) {
+
+        console.error("Could not save customer sales records.", error);
+        message.textContent = "Sale could not be saved on this device. The order was not cleared.";
+        return;
+
+    }
+
+    for (const itemName in basket) {
+
+        delete basket[itemName];
+
+    }
+
+    updateBasket();
+    message.textContent = paymentMethod + " sale recorded.";
+    renderReports();
+
+}
+
 // CATEGORY BUTTONS
 
 document.querySelectorAll("[data-category]").forEach(button => {
@@ -966,27 +1538,76 @@ document.querySelectorAll("[data-page]").forEach(button => {
 
         this.classList.add("active");
 
+        if (this.dataset.page === "reportsPage") {
+
+            renderReports();
+
+        }
+
     });
 
 });
 
-// CASH BUTTON
+document.querySelectorAll("[data-report]").forEach(button => {
 
-document.getElementById("cashButton").addEventListener("click", function() {
+    button.addEventListener("click", function() {
 
-    document.getElementById("paymentMessage").textContent =
+        document.querySelectorAll("[data-report]").forEach(reportButton => {
 
-        "Cash selected. Payment has not yet been recorded.";
+            reportButton.classList.toggle("active", reportButton === this);
+
+        });
+
+        document.querySelectorAll(".report-view").forEach(view => {
+
+            view.classList.toggle("active", view.id === this.dataset.report);
+
+        });
+
+    });
 
 });
 
-// CARD BUTTON
+document.querySelectorAll("[data-sales-period]").forEach(button => {
+
+    button.addEventListener("click", function() {
+
+        salesPeriod = this.dataset.salesPeriod;
+        document.getElementById("salesDate").value = "";
+
+        document.querySelectorAll("[data-sales-period]").forEach(periodButton => {
+
+            periodButton.classList.toggle("active", periodButton === this);
+
+        });
+
+        renderReports();
+
+    });
+
+});
+
+document.getElementById("salesDate").addEventListener("change", function() {
+
+    document.querySelectorAll("[data-sales-period]").forEach(button => {
+
+        button.classList.remove("active");
+
+    });
+
+    renderReports();
+
+});
+
+document.getElementById("cashButton").addEventListener("click", function() {
+
+    recordSale("Cash");
+
+});
 
 document.getElementById("cardButton").addEventListener("click", function() {
 
-    document.getElementById("paymentMessage").textContent =
-
-        "Square connection is not set up yet.";
+    recordSale("Card");
 
 });
 
@@ -1225,6 +1846,7 @@ document.getElementById("staffSubmit").addEventListener("click", function() {
     }
 
     updateStaffBasket();
+    document.getElementById("staffName").value = "";
 
     message.textContent = "Thank you! Your items have been recorded for stock control. No payment was taken.";
 
