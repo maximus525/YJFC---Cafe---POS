@@ -595,6 +595,19 @@ button:hover {
     border: 1px solid #aaa;
     border-radius: 6px;
     font: inherit;
+    text-align: center;
+    letter-spacing: 0.5em;
+}
+
+.owner-pin-keypad {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+    margin: 8px 0 16px;
+}
+
+.owner-pin-keypad button {
+    width: auto;
 }
 
 .owner-lock-panel button {
@@ -638,34 +651,36 @@ button:hover {
 </div>   
 
 <div id="ownerLock" class="owner-lock" role="dialog" aria-modal="true" aria-labelledby="ownerPinTitle" hidden>
-    <form id="ownerPinForm" class="owner-lock-panel">
+    <div class="owner-lock-panel">
         <h2 id="ownerPinTitle">Owner PIN</h2>
-        <p id="ownerPinInstructions"></p>
+        <p id="ownerPinInstructions" aria-live="polite"></p>
         <label for="ownerPin">4-digit owner PIN</label>
         <input
             id="ownerPin"
             type="password"
-            inputmode="numeric"
-            pattern="[0-9]{4}"
+            inputmode="none"
             maxlength="4"
-            autocomplete="current-password"
-            required
+            autocomplete="off"
+            readonly
+            aria-label="PIN entered"
         >
-        <div id="ownerPinConfirmWrap" hidden>
-            <label for="ownerPinConfirm">Confirm 4-digit owner PIN</label>
-            <input
-                id="ownerPinConfirm"
-                type="password"
-                inputmode="numeric"
-                pattern="[0-9]{4}"
-                maxlength="4"
-                autocomplete="new-password"
-            >
+        <div class="owner-pin-keypad" role="group" aria-label="PIN keypad">
+            <button type="button" data-pin-key="1">1</button>
+            <button type="button" data-pin-key="2">2</button>
+            <button type="button" data-pin-key="3">3</button>
+            <button type="button" data-pin-key="4">4</button>
+            <button type="button" data-pin-key="5">5</button>
+            <button type="button" data-pin-key="6">6</button>
+            <button type="button" data-pin-key="7">7</button>
+            <button type="button" data-pin-key="8">8</button>
+            <button type="button" data-pin-key="9">9</button>
+            <button type="button" data-pin-key="clear">Clear</button>
+            <button type="button" data-pin-key="0">0</button>
+            <button type="button" data-pin-key="backspace" aria-label="Delete last digit">⌫</button>
         </div>
         <p id="ownerPinMessage" role="status" aria-live="polite"></p>
-        <button id="ownerPinSubmit" type="submit">Continue</button>
         <button id="ownerPinCancel" type="button">Cancel</button>
-    </form>
+    </div>
 </div>
 
  <!-- STAFF PAGE -->
@@ -1549,10 +1564,10 @@ function renderReports() {
 const ownerPinStorageKey = "yjfcOwnerPin";
 let ownerUnlocked = false;
 let pendingOwnerPage = null;
+let pendingOwnerPin = null;
+let ownerPinBusy = false;
 const ownerLock = document.getElementById("ownerLock");
-const ownerPinForm = document.getElementById("ownerPinForm");
 const ownerPinInput = document.getElementById("ownerPin");
-const ownerPinConfirm = document.getElementById("ownerPinConfirm");
 const ownerPinMessage = document.getElementById("ownerPinMessage");
 const ownerLockButton = document.getElementById("ownerLockButton");
 
@@ -1585,7 +1600,8 @@ function activatePage(pageId) {
 function openOwnerPin(pageId) {
     pendingOwnerPage = pageId;
     ownerLock.hidden = false;
-    ownerPinForm.reset();
+    ownerPinInput.value = "";
+    pendingOwnerPin = null;
     let isSetup;
     try {
         isSetup = localStorage.getItem(ownerPinStorageKey) === null;
@@ -1600,13 +1616,8 @@ function openOwnerPin(pageId) {
         isSetup
             ? "Create a 4-digit PIN before opening owner pages. Set it before staff use this device."
             : "Enter your 4-digit PIN to open Reports or Stock.";
-    document.getElementById("ownerPinConfirmWrap").hidden = !isSetup;
-    ownerPinConfirm.required = isSetup;
-    ownerPinInput.autocomplete = isSetup ? "new-password" : "current-password";
-    document.getElementById("ownerPinSubmit").textContent =
-        isSetup ? "Set PIN and continue" : "Unlock";
     ownerPinMessage.textContent = "";
-    ownerPinInput.focus();
+    document.querySelector("[data-pin-key]").focus();
 }
 
 async function digestPin(pin, salt) {
@@ -1624,28 +1635,37 @@ async function digestPin(pin, salt) {
     ).join("");
 }
 
-ownerPinForm.addEventListener("submit", async event => {
-    event.preventDefault();
+async function completeOwnerPin() {
+    if (ownerPinBusy) {
+        return;
+    }
+
+    ownerPinBusy = true;
     const pin = ownerPinInput.value;
 
-    if (!/^[0-9]{4}$/.test(pin)) {
-        ownerPinMessage.textContent = "Enter exactly 4 digits.";
-        return;
-    }
-    if (!crypto.subtle || !crypto.getRandomValues) {
-        ownerPinMessage.textContent = "PIN protection is unavailable in this browser.";
-        return;
-    }
-
-    const submitButton = document.getElementById("ownerPinSubmit");
-    submitButton.disabled = true;
     try {
-        const isSetup = localStorage.getItem(ownerPinStorageKey) === null;
-        if (isSetup && pin !== ownerPinConfirm.value) {
-            ownerPinMessage.textContent = "The PINs do not match.";
+        if (!crypto.subtle || !crypto.getRandomValues) {
+            ownerPinMessage.textContent = "PIN protection is unavailable in this browser.";
+            ownerPinInput.value = "";
             return;
         }
+
+        const isSetup = localStorage.getItem(ownerPinStorageKey) === null;
         if (isSetup) {
+            if (pendingOwnerPin === null) {
+                pendingOwnerPin = pin;
+                ownerPinInput.value = "";
+                document.getElementById("ownerPinInstructions").textContent =
+                    "Enter your 4-digit PIN again to confirm.";
+                ownerPinMessage.textContent = "";
+                return;
+            }
+            if (pin !== pendingOwnerPin) {
+                ownerPinMessage.textContent = "The PINs do not match. Try again.";
+                ownerPinInput.value = "";
+                return;
+            }
+
             const saltBytes = crypto.getRandomValues(new Uint8Array(16));
             const salt = Array.from(saltBytes, byte =>
                 byte.toString(16).padStart(2, "0")
@@ -1661,7 +1681,6 @@ ownerPinForm.addEventListener("submit", async event => {
             if (await digestPin(pin, stored.salt) !== stored.hash) {
                 ownerPinMessage.textContent = "Incorrect PIN.";
                 ownerPinInput.value = "";
-                ownerPinInput.focus();
                 return;
             }
         }
@@ -1671,18 +1690,43 @@ ownerPinForm.addEventListener("submit", async event => {
         ownerLock.hidden = true;
         activatePage(pendingOwnerPage);
         pendingOwnerPage = null;
+        pendingOwnerPin = null;
     } catch (error) {
         console.error("Could not verify or save the owner PIN.", error);
+        ownerPinInput.value = "";
         ownerPinMessage.textContent =
             "The PIN could not be saved or checked on this device. Please try again.";
     } finally {
-        submitButton.disabled = false;
+        ownerPinBusy = false;
     }
+}
+
+document.querySelectorAll("[data-pin-key]").forEach(button => {
+    button.addEventListener("click", () => {
+        if (ownerPinBusy) {
+            return;
+        }
+
+        const key = button.dataset.pinKey;
+        ownerPinMessage.textContent = "";
+        if (key === "clear") {
+            ownerPinInput.value = "";
+        } else if (key === "backspace") {
+            ownerPinInput.value = ownerPinInput.value.slice(0, -1);
+        } else if (/^[0-9]$/.test(key) && ownerPinInput.value.length < 4) {
+            ownerPinInput.value += key;
+            if (ownerPinInput.value.length === 4) {
+                completeOwnerPin();
+            }
+        }
+    });
 });
 
 document.getElementById("ownerPinCancel").addEventListener("click", () => {
     ownerLock.hidden = true;
     pendingOwnerPage = null;
+    pendingOwnerPin = null;
+    ownerPinInput.value = "";
 });
 
 function lockOwnerPages(pageId = "tillPage") {
