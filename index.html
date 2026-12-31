@@ -774,11 +774,18 @@ button:hover {
             <button data-sales-period="all">All time</button>
 
             <label>
-                Choose date
-                <input class="report-date" id="salesDate" type="date">
+                From
+                <input class="report-date" id="salesStartDate" type="date">
+            </label>
+
+            <label>
+                To
+                <input class="report-date" id="salesEndDate" type="date">
             </label>
 
         </div>
+
+        <p id="salesRangeMessage" role="status" aria-live="polite"></p>
 
         <div id="salesSummary" class="report-summary"></div>
 
@@ -1098,29 +1105,51 @@ function getSaleDate(sale) {
 
 }
 
-function localDateKey(date) {
+function parseDateInput(value) {
 
-    const year = date.getFullYear();
-    const month = String(date.getMonth() + 1).padStart(2, "0");
-    const day = String(date.getDate()).padStart(2, "0");
+    if (!value) {
 
-    return year + "-" + month + "-" + day;
+        return null;
+
+    }
+
+    const [year, month, day] = value.split("-").map(Number);
+
+    return new Date(year, month - 1, day);
 
 }
 
 function getSalesForSelectedPeriod(records) {
 
-    const selectedDate = document.getElementById("salesDate").value;
+    const startValue = document.getElementById("salesStartDate").value;
+    const endValue = document.getElementById("salesEndDate").value;
 
-    if (selectedDate) {
+    if (startValue || endValue) {
 
-        return records.filter(sale => {
+        const start = parseDateInput(startValue || endValue);
+        const end = parseDateInput(endValue || startValue);
 
-            const date = getSaleDate(sale);
+        if (start > end) {
 
-            return date && localDateKey(date) === selectedDate;
+            return {
+                records: [],
+                error: "The start date must be on or before the end date."
+            };
 
-        });
+        }
+
+        end.setDate(end.getDate() + 1);
+
+        return {
+            records: records.filter(sale => {
+
+                const date = getSaleDate(sale);
+
+                return date && date >= start && date < end;
+
+            }),
+            error: ""
+        };
 
     }
 
@@ -1143,17 +1172,20 @@ function getSalesForSelectedPeriod(records) {
 
     } else if (salesPeriod === "all") {
 
-        return records;
+        return { records: records, error: "" };
 
     }
 
-    return records.filter(sale => {
+    return {
+        records: records.filter(sale => {
 
-        const date = getSaleDate(sale);
+            const date = getSaleDate(sale);
 
-        return date && date >= start && date < end;
+            return date && date >= start && date < end;
 
-    });
+        }),
+        error: ""
+    };
 
 }
 
@@ -1191,9 +1223,11 @@ function showEmptyReport(area, message) {
 
 function renderSalesReport(records) {
 
-    const filteredRecords = getSalesForSelectedPeriod(records);
+    const selection = getSalesForSelectedPeriod(records);
+    const filteredRecords = selection.records;
     const summary = document.getElementById("salesSummary");
     const details = document.getElementById("salesDetails");
+    document.getElementById("salesRangeMessage").textContent = selection.error;
     const total = filteredRecords.reduce((sum, sale) => {
 
         const saleTotal = Number(sale.total);
@@ -1573,7 +1607,8 @@ document.querySelectorAll("[data-sales-period]").forEach(button => {
     button.addEventListener("click", function() {
 
         salesPeriod = this.dataset.salesPeriod;
-        document.getElementById("salesDate").value = "";
+        document.getElementById("salesStartDate").value = "";
+        document.getElementById("salesEndDate").value = "";
 
         document.querySelectorAll("[data-sales-period]").forEach(periodButton => {
 
@@ -1587,15 +1622,27 @@ document.querySelectorAll("[data-sales-period]").forEach(button => {
 
 });
 
-document.getElementById("salesDate").addEventListener("change", function() {
+document.querySelectorAll("#salesStartDate, #salesEndDate").forEach(input => {
 
-    document.querySelectorAll("[data-sales-period]").forEach(button => {
+    input.addEventListener("change", function() {
 
-        button.classList.remove("active");
+        document.querySelectorAll("[data-sales-period]").forEach(button => {
+
+            button.classList.remove("active");
+
+        });
+
+        if (!document.getElementById("salesStartDate").value &&
+            !document.getElementById("salesEndDate").value) {
+
+            salesPeriod = "today";
+            document.querySelector('[data-sales-period="today"]').classList.add("active");
+
+        }
+
+        renderReports();
 
     });
-
-    renderReports();
 
 });
 
