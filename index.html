@@ -166,6 +166,49 @@ button:hover {
 
 }
 
+.custom-amount-button {
+    width: 100%;
+    margin-top: 8px;
+    background: #e8e0d2;
+    font-weight: bold;
+}
+
+.custom-amount-dialog {
+    width: min(100% - 32px, 360px);
+    padding: 24px;
+    border: 2px solid #171717;
+    border-radius: 10px;
+}
+
+.custom-amount-dialog::backdrop {
+    background: rgb(0 0 0 / 65%);
+}
+
+.custom-amount-dialog label,
+.custom-amount-dialog input {
+    display: block;
+    width: 100%;
+}
+
+.custom-amount-dialog input {
+    margin: 8px 0 16px;
+    padding: 12px;
+    border: 1px solid #aaa;
+    border-radius: 6px;
+    font: inherit;
+}
+
+.custom-amount-actions {
+    display: flex;
+    gap: 8px;
+}
+
+.custom-amount-actions button {
+    flex: 1;
+    background: #171717;
+    color: white;
+}
+
 .basket-panel {
 
     background: white;
@@ -641,6 +684,25 @@ button:hover {
 
 </div>   
 
+<dialog id="customAmountDialog" class="custom-amount-dialog" aria-labelledby="customAmountTitle">
+    <form id="customAmountForm">
+        <h2 id="customAmountTitle">Add a custom amount</h2>
+        <label for="customAmountInput">Amount to charge (£)</label>
+        <input
+            id="customAmountInput"
+            type="number"
+            min="0.01"
+            step="0.01"
+            inputmode="decimal"
+            required
+        >
+        <div class="custom-amount-actions">
+            <button type="button" id="customAmountCancel">Cancel</button>
+            <button type="submit">Add to order</button>
+        </div>
+    </form>
+</dialog>
+
 <div id="ownerLock" class="owner-lock" role="dialog" aria-modal="true" aria-labelledby="ownerPinTitle" hidden>
     <div class="owner-lock-panel">
         <h2 id="ownerPinTitle">Owner PIN</h2>
@@ -761,6 +823,9 @@ button:hover {
             <h2 id="categoryTitle">Hot Drinks</h2>
 
             <div class="products-panel" id="products"></div>
+            <button type="button" class="custom-amount-button" id="customAmountButton">
+                Custom amount
+            </button>
 
         </div>
 
@@ -1888,6 +1953,39 @@ document.getElementById("cardButton").addEventListener("click", function() {
 
     recordSale("Card");
 
+});
+
+const customAmountDialog = document.getElementById("customAmountDialog");
+const customAmountInput = document.getElementById("customAmountInput");
+
+document.getElementById("customAmountButton").addEventListener("click", () => {
+    customAmountInput.value = "";
+    customAmountDialog.showModal();
+    customAmountInput.focus();
+});
+
+document.getElementById("customAmountCancel").addEventListener("click", () => {
+    customAmountDialog.close();
+});
+
+document.getElementById("customAmountForm").addEventListener("submit", event => {
+    event.preventDefault();
+    const enteredAmount = Number(customAmountInput.value);
+    const amountInCents = Math.round(enteredAmount * 100);
+    if (!Number.isSafeInteger(amountInCents) || amountInCents <= 0) {
+        customAmountInput.setCustomValidity("Enter an amount greater than £0.00.");
+        customAmountInput.reportValidity();
+        return;
+    }
+
+    customAmountInput.setCustomValidity("");
+    const amount = amountInCents / 100;
+    addToBasket("Custom amount (£" + amount.toFixed(2) + ")", amount);
+    customAmountDialog.close();
+});
+
+customAmountInput.addEventListener("input", () => {
+    customAmountInput.setCustomValidity("");
 });
 
 // STAFF PAGE FUNCTIONALITY
