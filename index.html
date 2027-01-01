@@ -168,8 +168,9 @@ button:hover {
 
 .custom-amount-button {
     width: 100%;
-    margin-top: 8px;
-    background: #e8e0d2;
+    margin-top: 24px;
+    background: #171717;
+    color: white;
     font-weight: bold;
 }
 
@@ -1069,6 +1070,7 @@ const basket = {};
 function showCategory(category) {
 
     document.getElementById("categoryTitle").textContent = category;
+    document.getElementById("customAmountButton").hidden = category !== "Extras";
 
     const productsArea = document.getElementById("products");
 
