@@ -691,10 +691,10 @@ button:hover {
         <label for="customAmountInput">Amount to charge (£)</label>
         <input
             id="customAmountInput"
-            type="number"
-            min="0.01"
-            step="0.01"
+            type="text"
             inputmode="decimal"
+            placeholder="0.00"
+            autocomplete="off"
             required
         >
         <div class="custom-amount-actions">
@@ -1972,7 +1972,14 @@ document.getElementById("customAmountCancel").addEventListener("click", () => {
 
 document.getElementById("customAmountForm").addEventListener("submit", event => {
     event.preventDefault();
-    const enteredAmount = Number(customAmountInput.value);
+    const enteredValue = customAmountInput.value.trim().replace(",", ".");
+    if (!/^\d+(?:\.\d{1,2})?$/.test(enteredValue)) {
+        customAmountInput.setCustomValidity("Enter an amount using up to 2 decimal places.");
+        customAmountInput.reportValidity();
+        return;
+    }
+
+    const enteredAmount = Number(enteredValue);
     const amountInCents = Math.round(enteredAmount * 100);
     if (!Number.isSafeInteger(amountInCents) || amountInCents <= 0) {
         customAmountInput.setCustomValidity("Enter an amount greater than £0.00.");
@@ -1984,6 +1991,12 @@ document.getElementById("customAmountForm").addEventListener("submit", event => 
     const amount = amountInCents / 100;
     addToBasket("Custom amount (£" + amount.toFixed(2) + ")", amount);
     customAmountDialog.close();
+    document.getElementById("paymentMessage").textContent =
+        "Custom amount £" + amount.toFixed(2) + " added to your order.";
+    document.querySelector(".basket-panel").scrollIntoView({
+        behavior: "smooth",
+        block: "start"
+    });
 });
 
 customAmountInput.addEventListener("input", () => {
