@@ -274,15 +274,6 @@ button:hover {
     margin: 8px 0;
 }
 
-.staff-name {
-    width: 100%;
-    padding: 14px;
-    margin: 10px 0 20px;
-    border: 1px solid #aaa;
-    border-radius: 6px;
-    font-size: 16px;
-}
-
 .staff-layout {
     max-width: 1400px;
     margin: auto;
@@ -688,17 +679,6 @@ button:hover {
 <div id="staffPage" class="page">
 
     <h2>Staff Consumption</h2>
-
-    <label for="staffName"><strong>Staff member name</strong></label>
-
-    <input
-        type="text"
-        id="staffName"
-        class="staff-name"
-        placeholder="Enter your name..."
-        autocomplete="name"
-        required
-    >
 
     <div class="staff-layout">
 
@@ -2046,17 +2026,7 @@ document.querySelectorAll("[data-staff-category]").forEach(button => {
 
 document.getElementById("staffSubmit").addEventListener("click", function() {
 
-    const name = document.getElementById("staffName").value.trim();
-
     const message = document.getElementById("staffMessage");
-
-    if (name === "") {
-
-        message.textContent = "Please enter your name first.";
-
-        return;
-
-    }
 
     if (Object.keys(staffBasket).length === 0) {
 
@@ -2110,7 +2080,7 @@ document.getElementById("staffSubmit").addEventListener("click", function() {
 
     records.push({
 
-        staffName: name,
+        staffName: "Staff member",
 
         items: items,
 
@@ -2145,7 +2115,6 @@ document.getElementById("staffSubmit").addEventListener("click", function() {
     }
 
     updateStaffBasket();
-    document.getElementById("staffName").value = "";
 
     message.textContent = "Thank you! Your items have been recorded for stock control. No payment was taken.";
 
