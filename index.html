@@ -916,6 +916,14 @@ button:hover {
 
         <div id="salesSummary" class="report-summary"></div>
 
+        <h3>Sales by product</h3>
+
+        <div id="salesProductBreakdown"></div>
+
+        <h3>Top sellers</h3>
+
+        <div id="topSellingProducts"></div>
+
         <h3>Sales details</h3>
 
         <div id="salesDetails"></div>
@@ -1354,6 +1362,8 @@ function renderSalesReport(records) {
     const selection = getSalesForSelectedPeriod(records);
     const filteredRecords = selection.records;
     const summary = document.getElementById("salesSummary");
+    const breakdown = document.getElementById("salesProductBreakdown");
+    const topSellers = document.getElementById("topSellingProducts");
     const details = document.getElementById("salesDetails");
     document.getElementById("salesRangeMessage").textContent = selection.error;
     const total = filteredRecords.reduce((sum, sale) => {
@@ -1386,6 +1396,62 @@ function renderSalesReport(records) {
         createReportCard("Orders", String(filteredRecords.length)),
         createReportCard("Items sold", String(itemCount))
     );
+    const productTotals = new Map();
+    filteredRecords.forEach(sale => {
+        if (!Array.isArray(sale.items)) {
+            return;
+        }
+
+        sale.items.forEach(item => {
+            const quantity = Number(item.quantity);
+            const price = Number(item.price);
+            if (typeof item.name !== "string" ||
+                !Number.isFinite(quantity) || quantity <= 0 ||
+                !Number.isFinite(price) || price < 0) {
+                return;
+            }
+
+            const product = productTotals.get(item.name) || { quantity: 0, revenue: 0 };
+            product.quantity += quantity;
+            product.revenue += price * quantity;
+            productTotals.set(item.name, product);
+        });
+    });
+
+    const productsByRevenue = Array.from(productTotals.entries())
+        .sort((first, second) => second[1].revenue - first[1].revenue);
+    breakdown.replaceChildren();
+    if (productsByRevenue.length === 0) {
+        showEmptyReport(breakdown, "No product sales recorded for this period.");
+    } else {
+        productsByRevenue.forEach(([name, product]) => {
+            const detail = document.createElement("div");
+            detail.className = "report-detail";
+            detail.textContent = name + " - " + product.quantity +
+                " sold - " + formatCurrency(product.revenue);
+            breakdown.appendChild(detail);
+        });
+    }
+
+    topSellers.replaceChildren();
+    const productsByQuantity = Array.from(productTotals.entries())
+        .sort((first, second) =>
+            second[1].quantity - first[1].quantity ||
+            second[1].revenue - first[1].revenue
+        )
+        .slice(0, 5);
+    if (productsByQuantity.length === 0) {
+        showEmptyReport(topSellers, "No top sellers for this period yet.");
+    } else {
+        productsByQuantity.forEach(([name, product], index) => {
+            const detail = document.createElement("div");
+            detail.className = "report-detail";
+            detail.textContent = (index + 1) + ". " + name + " - " +
+                product.quantity + " sold";
+            topSellers.appendChild(detail);
+        });
+    }
+
     details.replaceChildren();
 
     if (filteredRecords.length === 0) {
@@ -1579,6 +1645,8 @@ function renderReports() {
     if (!sales) {
 
         showEmptyReport(salesSummary, "Customer sales could not be read on this device.");
+        showEmptyReport(document.getElementById("salesProductBreakdown"), "Customer sales could not be read on this device.");
+        showEmptyReport(document.getElementById("topSellingProducts"), "Customer sales could not be read on this device.");
         showEmptyReport(document.getElementById("salesDetails"), "Customer sales could not be read on this device.");
         showEmptyReport(document.getElementById("productSalesDetails"), "Customer sales could not be read on this device.");
         showEmptyReport(document.getElementById("paymentSummary"), "Customer sales could not be read on this device.");
@@ -1609,6 +1677,8 @@ const ownerLockButton = document.getElementById("ownerLockButton");
 function clearReports() {
     [
         "salesSummary",
+        "salesProductBreakdown",
+        "topSellingProducts",
         "salesDetails",
         "productSalesDetails",
         "paymentSummary",
